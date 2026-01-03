@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immersive Tech: VR & AR Knowledge Base</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 20%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            text-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border: 1px solid var(--glass-border);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: rgba(0,0,0,0.3);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Tech Card Design */
+        .tech-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .tech-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 
+                        0 0 15px rgba(6, 182, 212, 0.2);
+            border-color: rgba(6, 182, 212, 0.4);
+        }
+
+        .tech-card.active {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .card-header {
+            padding: 24px 30px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .q-number {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+
+        .q-text {
+            flex: 1;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .toggle-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, background 0.3s;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        .tech-card.active .toggle-icon {
+            transform: rotate(135deg);
+            background: var(--accent-purple);
+            box-shadow: 0 0 15px var(--accent-purple);
+        }
+
+        .toggle-icon::before, .toggle-icon::after {
+            content: '';
+            position: absolute;
+            background-color: white;
+        }
+        .toggle-icon::before { width: 14px; height: 2px; }
+        .toggle-icon::after { width: 2px; height: 14px; }
+
+        /* Answer Section */
+        .card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease-in-out, opacity 0.4s;
+            opacity: 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid transparent;
+        }
+
+        .tech-card.active .card-body {
+            max-height: 2000px; 
+            opacity: 1;
+            border-top-color: var(--glass-border);
+            padding: 30px;
+        }
+
+        /* Image Styling with Fallback */
+        .img-container {
+            width: 100%;
+            height: 250px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            background: linear-gradient(45deg, #1e293b, #334155); /* Fallback bg */
+            position: relative;
+        }
+
+        .topic-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+            display: block;
+        }
+        
+        /* If image fails, alt text shows. This styles the alt text area */
+        .topic-img:after {
+            content: "Image Unavailable - Click to Replace";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #334155;
+            color: #94a3b8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .img-container:hover .topic-img {
+            transform: scale(1.02);
+        }
+
+        .content-wrapper {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Content Styling */
+        h3 {
+            color: var(--accent-cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 0 12px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        h3::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--accent-cyan);
+            margin-right: 8px;
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        p { margin-bottom: 12px; color: #cbd5e1; }
+        
+        ul { margin-left: 20px; margin-bottom: 15px; color: #cbd5e1; }
+        li { margin-bottom: 8px; }
+        
+        strong { color: #fff; font-weight: 700; }
+
+        .tag {
+            display: inline-block;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #e9d5ff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            margin-right: 8px;
+        }
+
+        /* Action Buttons */
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .link-btn.web {
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            margin-left: 10px;
+        }
+
+        .link-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .link-btn svg { width: 18px; height: 18px; margin-right: 8px; fill: currentColor; }
+
+        /* Comparison Grid */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .comp-item {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-cyan);
+        }
+        
+        .comp-item.vs { border-left-color: var(--accent-purple); }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+            .link-btn { width: 100%; justify-content: center; margin-left: 0; margin-bottom: 10px; }
+            .img-container { height: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>IMMERSIVE REALITY</h1>
+        <p class="subtitle">Interactive Knowledge Base // MECC LU WEI</p>
+    </header>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">01</span>
+            <div class="q-text">What is VR and how does it differ from AR/MR?</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1617802690992-15d93263d3a9?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="VR Headset" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #06b6d4, #8b5cf6)';">
+            </div>
+            
+            <div class="content-wrapper">
+                <p><span class="tag">Definition</span> <strong>Virtual Reality (VR)</strong> is a computer-generated simulation of a 3D environment that can be interacted with in a seemingly real way using special equipment (helmets, gloves).</p>
+                <p><strong>Primary Purpose:</strong> Immersion—completely replacing the user's perception of the real world to create a sense of "presence."</p>
+                
+                <h3>Key Differences</h3>
+                <div class="comparison-grid">
+                    <div class="comp-item">
+                        <strong>VR (Virtual Reality)</strong><br>
+                        Occludes the real world entirely. You are blind to your physical surroundings.
+                    </div>
+                    <div class="comp-item vs">
+                        <strong>AR (Augmented Reality)</strong><br>
+                        Overlays digital elements onto the real world (e.g., Pokémon GO).
+                    </div>
+                </div>
+                <div class="comparison-grid">
+                     <div class="comp-item vs" style="grid-column: 1 / -1; border-left-color: #10b981;">
+                        <strong>MR (Mixed Reality)</strong><br>
+                        Anchors virtual objects to the real world, allowing interaction between physical and digital items.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">02</span>
+            <div class="q-text">Significant Milestones in VR History</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="Retro VR History" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #1e293b, #475569)';">
+            </div>
+
+            <div class="content-wrapper">
+                <ul>
+                    <li>
+                        <strong>1962: The Sensorama (Morton Heilig)</strong><br>
+                        Known as the first "experience machine." It introduced multi-sensory immersion by combining 3D visuals, stereo sound, wind, and aromas (simulating a motorcycle ride).
+                    </li>
+                    <li style="margin-top: 15px;">
+                        <strong>2012: Oculus Rift Kickstarter (Palmer Luckey)</strong><br>
+                        Reignited global interest after 90s failures. It proved high-quality VR was possible at consumer prices using smartphone components, launching the modern commercial VR era.
+                    </li>
+                </ul>
+                <a href="https://www.youtube.com/results?search_query=Sensorama+1962+demo" target="_blank" class="link-btn">
+                    <svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                    Watch Sensorama Demo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">03</span>
+            <div class="q-text">VR Application in Healthcare</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="VR Surgery Training" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #10b981, #06b6d4)';">
+            </div>
+
+            <div class="content-wrapper">
+                <p><strong>Field:</strong> Surgical Training</p>
+                <p><strong>Case Study:</strong> <span class="tag">Osso VR (2024)</span></p>
+                <p>Osso VR is a leading platform for surgical training and assessment. In 2024, they launched "Illustrative View" to help visualize anatomy.</p>
+                
+                <h3>Benefits</h3>
+                <ul>
+                    <li><strong>Risk-Free:</strong> Practice complex procedures without patient risk.</li>
+                    <li><strong>Performance Boost:</strong> Study showed surgeons trained with VR achieved a <strong style="color:var(--accent-cyan)">233% improvement</strong> in performance scores compared to passive tools.</li>
+                </ul>
+                
+                <a href="https://www.ossovr.com/" target="_blank" class="link-btn web">
+                    <svg viewBox="0 0 24 24"><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm1 16.057v-3.057h-2v3.057c-2.968-.387-5.46-2.583-6.195-5.557h2.195v-2h-2.195c.734-2.974 3.227-5.17 6.195-5.557v3.057h2v-3.057c2.968.387 5.46 2.583 6.195 5.557h-2.195v2h2.195c-.735 2.974-3.228 5.17-6.195 5.557z"/></svg>
+                    Visit Osso VR
+                </a>
+                <a href="https://www.youtube.com/results?search_query=Osso+VR+surgical+training" target="_blank" class="link-btn">
+                    <svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                    Watch Demo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">04</span>
+            <div class="q-text">Types of VR Displays</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1592478411213-61535fdd307d?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="VR Hardware" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #3b82f6, #1d4ed8)';">
+            </div>
+
+            <div class="content-wrapper">
+                <div class="comparison-grid" style="grid-template-columns: 1fr;">
+                    <div class="comp-item">
+                        <strong>1. Tethered HMDs (e.g., PSVR2, HTC Vive)</strong><br>
+                        Connected by cable to a powerful PC/Console. Uses external processing for highest graphical fidelity.
+                    </div>
+                    <div class="comp-item">
+                        <strong>2. Standalone HMDs (e.g., Meta Quest 3)</strong><br>
+                        Wireless, all-in-one units. Compute, battery, and display built-in. Uses "inside-out" cameras for tracking.
+                    </div>
+                    <div class="comp-item">
+                        <strong>3. CAVE (Cave Automatic Virtual Environment)</strong><br>
+                        Room-sized systems where projectors display images on walls/floor. User wears shutter glasses. No headset isolation.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">05</span>
+            <div class="q-text">Haptic Feedback & Importance</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1615631648086-325025c9e51e?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="Haptics" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #f59e0b, #b91c1c)';">
+            </div>
+
+            <div class="content-wrapper">
+                <p><span class="tag">Definition</span> Technology that simulates the sense of touch (tactile) and motion (kinesthetic) through vibrations, forces, or motions.</p>
+                <h3>Why is it important?</h3>
+                <ul>
+                    <li><strong>Immersion:</strong> Bridges the gap between seeing and feeling.</li>
+                    <li><strong>Precision:</strong> Crucial for muscle memory in training (e.g., feeling tissue resistance in surgery).</li>
+                    <li><strong>Confirmation:</strong> Confirms interactions (e.g., feeling a "click" when pressing a virtual button).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">06</span>
+            <div class="q-text">Critical Challenges in VR Development</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1555255707-c07966088b7b?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="VR Challenges" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #71717a, #3f3f46)';">
+            </div>
+
+            <div class="content-wrapper">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px;">
+                        <strong style="color:#ef4444">Motion Sickness</strong><br>
+                        Caused by latency (lag) between head movement and visual response.
+                    </div>
+                    <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px;">
+                        <strong style="color:#f59e0b">Hardware Limits</strong><br>
+                        Balancing high graphics with limited power in standalone headsets.
+                    </div>
+                    <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px;">
+                        <strong style="color:#3b82f6">UI Design</strong><br>
+                        Creating intuitive controls in 3D space without physical keyboards.
+                    </div>
+                    <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px;">
+                        <strong style="color:#10b981">Content Cost</strong><br>
+                        3D assets are significantly more expensive to create than 2D media.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">07</span>
+            <div class="q-text">What is Augmented Reality (AR)?</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="Coding AR" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #8b5cf6, #d946ef)';">
+            </div>
+
+            <div class="content-wrapper">
+                <p><span class="tag">Definition</span> An interactive experience where real-world environments are enhanced by computer-generated perceptual information.</p>
+                
+                <h3>Difference from VR</h3>
+                <p>The key difference is <strong>Transparency</strong>.</p>
+                <ul>
+                    <li>In <strong>VR</strong>, the user is blind to the real world (Replaces reality).</li>
+                    <li>In <strong>AR</strong>, the user sees the real world with digital annotations "on top" of it (Adds to reality).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">08</span>
+            <div class="q-text">AR Industry Examples</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1633167606207-d840b5070fc2?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="AR in Industry" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #0f766e, #14b8a6)';">
+            </div>
+
+            <div class="content-wrapper">
+                <div class="comparison-grid">
+                    <div class="comp-item">
+                        <strong>✈️ Aerospace: Airbus</strong><br><br>
+                        Uses AR (HoloLens 2) for bracket installation and wiring inspection.<br><br>
+                        <span style="color:var(--accent-cyan)">Benefit:</span> Reduces inspection time by 25%, eliminates paper manuals.
+                        <br>
+                        <a href="https://www.youtube.com/results?search_query=Airbus+HoloLens+assembly" target="_blank" style="font-size:0.8rem; color:var(--accent-cyan); text-decoration:underline; display:block; margin-top:10px;">Watch Airbus AR</a>
+                    </div>
+                    <div class="comp-item">
+                        <strong>🛍️ Retail: IKEA Place</strong><br><br>
+                        Customers place virtual furniture in their real living rooms via phone to check fit.<br><br>
+                        <span style="color:var(--accent-cyan)">Benefit:</span> Reduces returns and increases buyer confidence.
+                        <br>
+                        <a href="https://www.youtube.com/results?search_query=IKEA+Place+app+demo" target="_blank" style="font-size:0.8rem; color:var(--accent-cyan); text-decoration:underline; display:block; margin-top:10px;">Watch IKEA Demo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">09</span>
+            <div class="q-text">Challenges of Mobile AR</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="Mobile Phone Tech" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #be123c, #fb7185)';">
+            </div>
+
+            <div class="content-wrapper">
+                <ul>
+                    <li><strong>Battery Drain:</strong> Requires Camera, GPU, and Processor running simultaneously.</li>
+                    <li><strong>Lighting Sensitivity:</strong> Fails in low light or on reflective surfaces (glass/mirrors) because cameras lose tracking points.</li>
+                    <li><strong>Occlusion:</strong> Standard AR struggles to hide virtual objects behind real objects (e.g., a virtual cat should disappear behind a table, but often floats on top). Requires LiDAR for good results.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="card-header">
+            <span class="q-number">10</span>
+            <div class="q-text">Popular AR Headsets & Features</div>
+            <div class="toggle-icon"></div>
+        </div>
+        <div class="card-body">
+            <div class="img-container">
+                <img src="https://images.unsplash.com/photo-1535930749574-1399327ce78f?q=80&w=1000&auto=format&fit=crop" class="topic-img" alt="AR Glasses" onerror="this.style.display='none'; this.parentNode.style.background='linear-gradient(45deg, #1d4ed8, #4f46e5)';">
+            </div>
+
+            <div class="content-wrapper">
+                <div class="comparison-grid">
+                    <div class="comp-item">
+                        <strong>Microsoft HoloLens 2</strong><br>
+                        The industry standard for enterprise AR.<br><br>
+                        <span class="tag">Unique Feature</span> <strong>Fully Articulated Hand Tracking.</strong> You can touch, grasp, and move holograms naturally without a controller.
+                        <a href="https://www.youtube.com/results?search_query=HoloLens+2+hand+tracking" target="_blank" class="link-btn">Watch HoloLens 2</a>
+                    </div>
+                    <div class="comp-item">
+                        <strong>Magic Leap 2</strong><br>
+                        A competitor focusing on visual clarity.<br><br>
+                        <span class="tag">Unique Feature</span> <strong>Dynamic Dimming™.</strong> Can selectively dim parts of the real world to make digital holograms look solid and bright.
+                        <a href="https://www.youtube.com/results?search_query=Magic+Leap+2+dynamic+dimming" target="_blank" class="link-btn">Watch Magic Leap 2</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.querySelectorAll('.tech-card').forEach(card => {
+        card.querySelector('.card-header').addEventListener('click', () => {
+            card.classList.toggle('active');
+        });
+    });
+</script>
+
+</body>
+</html>
